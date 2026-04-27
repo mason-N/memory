@@ -35,7 +35,7 @@ while True:
     for symbol in randnum:
         screen.blit(symbols[symbol],pos)
         linepos += 1
-        if symbol == 9:
+        if pos.collidepoint(lastClickPos):
             HighlightPosition = pos
         if linepos % 5 == 0:
             pos = pos.move(-1050, 210)
