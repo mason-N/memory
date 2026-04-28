@@ -18,6 +18,41 @@ for s in range(80):
         symbols.append(pygame.image.load(f"tile_{s}.png"))
 screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
 randnum = []
+def renderlist(can_edit,used_list,length):
+    move_on = True
+    last_click_pos = (0, 0)
+    highlight_position = symbols[0].get_rect().move(530-105*length, 5)
+    highlight_number = None
+    while move_on:
+        screen.fill((250,250,250))
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT: sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN and can_edit: last_click_pos = event.pos
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                move_on = False
+        pos = symbols[0].get_rect().move(530-105*length,5)
+        linepos = 0
+        for symbol in used_list:
+            screen.blit(symbols[symbol],pos)
+            linepos += 1
+            if pos.collidepoint(last_click_pos):
+                if highlight_number:
+                    swap = used_list[highlight_number]
+                    used_list[highlight_number] = used_list[linepos - 1]
+                    used_list[linepos - 1] = swap
+                    highlight_number = None
+                    last_click_pos = (0, 0)
+                    highlight_position = None
+                else:
+                    highlight_position = pos
+                    highlight_number = linepos - 1
+                    last_click_pos = (0,0)
+            if linepos % length == 0:
+                pos = pos.move(-210*length, 210)
+            pos = pos.move(210,0)
+        if highlight_position and can_edit:
+            pygame.draw.rect(screen, (250,250,0),highlight_position, 5)
+        pygame.display.flip()
 for randstr in genrand(20):
     for Str in range(20):
         if randstr == List[Str]:
@@ -27,56 +62,8 @@ for randstr in genrand(20):
     for Str in range(20):
         if randstr == List[Str]:
             ansernum.append(Str)
-lastClickPos = (0,0)
-HighlightPosition = symbols[0].get_rect().move(5,5)
-HighlightNumber = None
-MoveOn = True
-while MoveOn:
-    screen.fill((250,250,250))
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT: sys.exit()
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
-            MoveOn = False
-    pos = symbols[0].get_rect().move(5,5)
-    linepos = 0
-    for symbol in ansernum:
-        screen.blit(symbols[symbol],pos)
-        linepos += 1
-        if linepos % 5 == 0:
-            pos = pos.move(-1050, 210)
-        pos = pos.move(210,0)
-    pygame.display.flip()
-MoveOn = True
-while MoveOn:
-    screen.fill((250,250,250))
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT: sys.exit()
-        if event.type == pygame.MOUSEBUTTONDOWN: lastClickPos = event.pos
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
-            MoveOn = False
-    pos = symbols[0].get_rect().move(5,5)
-    linepos = 0
-    for symbol in randnum:
-        screen.blit(symbols[symbol],pos)
-        linepos += 1
-        if pos.collidepoint(lastClickPos):
-            if HighlightNumber:
-                swap = randnum[HighlightNumber]
-                randnum[HighlightNumber] = randnum[linepos - 1]
-                randnum[linepos - 1] = swap
-                HighlightNumber = None
-                lastClickPos = (0, 0)
-                HighlightPosition = None
-            else:
-                HighlightPosition = pos
-                HighlightNumber = linepos - 1
-                lastClickPos = (0,0)
-        if linepos % 5 == 0:
-            pos = pos.move(-1050, 210)
-        pos = pos.move(210,0)
-    if HighlightPosition:
-        pygame.draw.rect(screen, (250,250,0),HighlightPosition, 5)
-    pygame.display.flip()
+renderlist(False,ansernum,5)
+renderlist(True,randnum,5)
 if randnum == ansernum:
     while True:
         screen.fill((0,250,0))
