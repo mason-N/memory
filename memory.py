@@ -18,11 +18,10 @@ for s in range(80):
     else:
         symbols.append(pygame.image.load(f"tile_{s}.png"))
 screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
-def renderlist(can_edit,used_list,length,offset,back):
+def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
     move_on = True
     last_click_pos = (0, 0)
     highlight_position = symbols[0].get_rect().move(530-105*length, 5)
-    highlight_number = None
     while move_on:
         screen.fill(back)
         for event in pygame.event.get():
@@ -51,18 +50,10 @@ def renderlist(can_edit,used_list,length,offset,back):
         for symbol in used_list:
             screen.blit(symbols[symbol+offset],pos)
             linepos += 1
+            if linepos == HighlightNum:
+                highlight_position = pos
             if pos.collidepoint(last_click_pos):
-                if highlight_number:
-                    swap = used_list[highlight_number]
-                    used_list[highlight_number] = used_list[linepos - 1]
-                    used_list[linepos - 1] = swap
-                    highlight_number = None
-                    last_click_pos = (0, 0)
-                    highlight_position = None
-                else:
-                    highlight_position = pos
-                    highlight_number = linepos - 1
-                    last_click_pos = (0,0)
+                return linepos + 6
             if linepos % length == 0:
                 pos = pos.move(-210*length, 210)
             pos = pos.move(210,0)
@@ -78,19 +69,29 @@ for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
     section = 1
     MoveOn2 = True
     while MoveOn2:
-        output = renderlist(False,ansernum[(section-1)*Width*Height:section*Width*Height],Width,-1,(255,255,255))
+        output = renderlist(False,ansernum[(section-1)*Width*Height:section*Width*Height],Width,-1,(255,255,255),None)
         if output <= Screens:
             section = output
         elif output == 6:
             MoveOn2 = False
     section = 1
     MoveOn2 = True
+    Select = False
+    output = 0
     while MoveOn2:
-        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,-1,(240,240,240))
+        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,-1,(240,240,240),output - 6)
         if output <= Screens:
             section = output
         elif output == 6:
             MoveOn2 = False
+        elif output > 6:
+            if Select:
+                swap = randnum[Select]
+                randnum[Select] = randnum[output - 7 + (Width + Height) * (section - 1)]
+                randnum[output - 7 + (Width + Height) * (section - 1)] = swap
+                Select = False
+            else:
+                Select = output - 7 + (Width + Height) * (section - 1)
     if randnum == ansernum:
         MoveOn = True
         while MoveOn:
