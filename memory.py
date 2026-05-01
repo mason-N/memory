@@ -21,7 +21,7 @@ screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
 def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
     move_on = True
     last_click_pos = (0, 0)
-    highlight_position = symbols[0].get_rect().move(530-105*length, 5)
+    highlight_position = None
     while move_on:
         screen.fill(back)
         for event in pygame.event.get():
@@ -42,7 +42,7 @@ def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_4:
                 move_on = False
                 return 4
-            if event.type == pygame.KEYDOWN and event.key == pygame.KMOD_SHIFT:
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_0:
                 move_on = False
                 return 5
         pos = symbols[0].get_rect().move(530-105*length,5)
@@ -60,7 +60,7 @@ def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
         if highlight_position and can_edit:
             pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
         pygame.display.flip()
-for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
@@ -101,5 +101,26 @@ for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN: MoveOn = False
             pygame.display.flip()
     else:
-        renderlist(False,ansernum,Width,-1,(250, 0, 0))
+        MoveOn2 = True
+        while MoveOn2:
+            MoveOn = True
+            while MoveOn:
+                output = renderlist(False, ansernum[(section - 1) * Width * Height:section * Width * Height], Width, -1,(255, 50,0), None)
+                if output <= Screens:
+                    section = output
+                elif output == 6:
+                    MoveOn2 = False
+                    MoveOn = False
+                elif output == 5:
+                    MoveOn = False
+            MoveOn = True
+            while MoveOn:
+                output = renderlist(False, randnum[(section - 1) * Width * Height:section * Width * Height], Width, -1,(255, 0, 0), None)
+                if output <= Screens:
+                    section = output
+                elif output == 6:
+                    MoveOn2 = False
+                    MoveOn = False
+                elif output == 5:
+                    MoveOn = False
         sys.exit()
