@@ -1,4 +1,6 @@
 import random,pygame,sys
+import time
+
 pygame.init()
 SIZE = 210
 def genrand(n):
@@ -60,6 +62,8 @@ def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
         if highlight_position and can_edit:
             pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
         pygame.display.flip()
+Highest_level = 0
+start_time = time.time()
 for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
@@ -92,6 +96,7 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                 Select = False
             else:
                 Select = output - 7 + (Width + Height) * (section - 1)
+    MoveOn2 = True
     if randnum == ansernum:
         MoveOn = True
         while MoveOn:
@@ -123,4 +128,9 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                     MoveOn = False
                 elif output == 5:
                     MoveOn = False
-        sys.exit()
+    if not MoveOn2:
+        break
+    else:
+        Highest_level += 1
+print(Highest_level)
+print(time.time() - start_time)
