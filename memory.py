@@ -2,25 +2,43 @@ import random,pygame,sys
 import time
 
 pygame.init()
-SIZE = 210
+SIZE = 210 # length and width of the symbols
+
+#generate a random sequence of unique values one through n
 def genrand(n):
     mem = []
     for i in range(1,n+1):
         shift = random.randint(1, i)
         mem.append(i)
-        for j in range(shift):
+        for _ in range(shift):
             j = mem[i - 1]
             mem[1:] = mem[0:i - 1]
             mem[0] = j
     return mem
+
+#filling symbols with all 80 pictures
 symbols = []
 for s in range(80):
     if s < 10:
         symbols.append(pygame.image.load(f"tile_0{s}.png"))
     else:
         symbols.append(pygame.image.load(f"tile_{s}.png"))
+
 screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
-def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
+
+#This function renders a list of symbols
+#can_edit determines whether the user can interact with symbols
+#used_list is exactly what it sounds like. It's a list of numbers which determines which symbols are drawn.
+#length is how many symbols wide the function will draw there is no input for height. It just ends when it runs out of list.
+#offset is a number which offsets they use list a easy way to show the user symbols from later in the list earlier not a perfect solution
+#back is the background colour
+#highlight_num is the position in a list for a symbol to be highlighted one-based
+#will return numbers one through four if the user clicks the buttons one through four later, this will be used for
+# multiple screens will return five if user click return, which will be used to check if the user moves forward in the
+# game and will return six if you are clicks zero which will be used on ending screens to switch between input value and correct value
+#values seven and higher show the position of a symbol the user click it's as you might have guessed seven based
+#Will continue looping the game until an action has been taken
+def renderlist(can_edit,used_list,length,offset,back,highlight_num):
     move_on = True
     last_click_pos = (0, 0)
     highlight_position = None
@@ -52,7 +70,7 @@ def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
         for symbol in used_list:
             screen.blit(symbols[symbol+offset],pos)
             linepos += 1
-            if linepos == HighlightNum:
+            if linepos == highlight_num:
                 highlight_position = pos
             if pos.collidepoint(last_click_pos):
                 return linepos + 6
@@ -62,6 +80,7 @@ def renderlist(can_edit,used_list,length,offset,back,HighlightNum):
         if highlight_position and can_edit:
             pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
         pygame.display.flip()
+
 Highest_level = 0
 start_time = time.time()
 for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
