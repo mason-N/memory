@@ -8,7 +8,7 @@ SIZE = 210 # length and width of the symbols
 def genrand(n):
     mem = []
     for i in range(1,n+1):
-        shift = random.randint(1, i)
+        shift = random.randint(0, i-1)
         mem.append(i)
         for _ in range(shift):
             j = mem[i - 1]
@@ -30,7 +30,6 @@ screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
 #can_edit determines whether the user can interact with symbols
 #used_list is exactly what it sounds like. It's a list of numbers which determines which symbols are drawn.
 #length is how many symbols wide the function will draw there is no input for height. It just ends when it runs out of list.
-#offset is a number which offsets they use list a easy way to show the user symbols from later in the list earlier not a perfect solution
 #back is the background colour
 #highlight_num is the position in a list for a symbol to be highlighted one-based
 #will return numbers one through four if the user clicks the buttons one through four later, this will be used for
@@ -38,7 +37,7 @@ screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
 # game and will return six if you are clicks zero which will be used on ending screens to switch between input value and correct value
 #values seven and higher show the position of a symbol the user click it's as you might have guessed seven based
 #Will continue looping the game until an action has been taken
-def renderlist(can_edit,used_list,length,offset,back,highlight_num):
+def renderlist(can_edit,used_list,length,back,highlight_num):
     move_on = True
     last_click_pos = (0, 0)
     highlight_position = None
@@ -68,7 +67,7 @@ def renderlist(can_edit,used_list,length,offset,back,highlight_num):
         pos = symbols[0].get_rect().move(530-105*length,5)
         linepos = 0
         for symbol in used_list:
-            screen.blit(symbols[symbol+offset],pos)
+            screen.blit(symbols[symbol],pos)
             linepos += 1
             if linepos == highlight_num:
                 highlight_position = pos
@@ -83,16 +82,19 @@ def renderlist(can_edit,used_list,length,offset,back,highlight_num):
 
 Highest_level = 0
 start_time = time.time()
-for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+end_time = time.time()
+for settings in [[2,1,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
-    randnum = genrand(Height * Width * Screens)
+    randnum = genrand(80)[0:Height * Width * Screens]
     ansernum = genrand(Height * Width * Screens)
+    for number in range(Height * Width * Screens):
+        ansernum[ansernum.index(number+1)] = randnum[number]
     section = 1
     MoveOn2 = True
     while MoveOn2:
-        output = renderlist(False,ansernum[(section-1)*Width*Height:section*Width*Height],Width,-1,(255,255,255),None)
+        output = renderlist(False,ansernum[(section-1)*Width*Height:section*Width*Height],Width,(255,255,255),None)
         if output <= Screens:
             section = output
         elif output == 6:
@@ -102,19 +104,21 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
     Select = False
     output = 0
     while MoveOn2:
-        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,-1,(240,240,240),output - 6)
+        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,(240,240,240),output - 6)
         if output <= Screens:
             section = output
         elif output == 6:
             MoveOn2 = False
         elif output > 6:
             if Select:
+                print(Select)
+                print(output - 7 + (Width * Height) * (section - 1))
                 swap = randnum[Select]
-                randnum[Select] = randnum[output - 7 + (Width + Height) * (section - 1)]
-                randnum[output - 7 + (Width + Height) * (section - 1)] = swap
+                randnum[Select] = randnum[output - 7 + (Width * Height) * (section - 1)]
+                randnum[output - 7 + (Width * Height) * (section - 1)] = swap
                 Select = False
             else:
-                Select = output - 7 + (Width + Height) * (section - 1)
+                Select = output - 7 + (Width * Height) * (section - 1)
     MoveOn2 = True
     if randnum == ansernum:
         MoveOn = True
@@ -129,7 +133,7 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
         while MoveOn2:
             MoveOn = True
             while MoveOn:
-                output = renderlist(False, ansernum[(section - 1) * Width * Height:section * Width * Height], Width, -1,(255, 50,0), None)
+                output = renderlist(False, ansernum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 50,0), None)
                 if output <= Screens:
                     section = output
                 elif output == 6:
@@ -139,7 +143,7 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                     MoveOn = False
             MoveOn = True
             while MoveOn:
-                output = renderlist(False, randnum[(section - 1) * Width * Height:section * Width * Height], Width, -1,(255, 0, 0), None)
+                output = renderlist(False, randnum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 0, 0), None)
                 if output <= Screens:
                     section = output
                 elif output == 6:
@@ -151,5 +155,7 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
         break
     else:
         Highest_level += 1
+        end_time = time.time()
 print(Highest_level)
-print(time.time() - start_time)
+if not end_time==start_time:
+    print(end_time - start_time)
