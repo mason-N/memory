@@ -67,7 +67,7 @@ def renderlist(can_edit,used_list,length,back,highlight_num):
         pos = symbols[0].get_rect().move(530-105*length,5)
         linepos = 0
         for symbol in used_list:
-            screen.blit(symbols[symbol],pos)
+            screen.blit(symbols[symbol-1],pos)
             linepos += 1
             if linepos == highlight_num:
                 highlight_position = pos
@@ -83,18 +83,19 @@ def renderlist(can_edit,used_list,length,back,highlight_num):
 Highest_level = 0
 start_time = time.time()
 end_time = time.time()
-for settings in [[2,1,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
     randnum = genrand(80)[0:Height * Width * Screens]
-    ansernum = genrand(Height * Width * Screens)
+    shufflenum = genrand(Height * Width * Screens)
+    answernum = []
     for number in range(Height * Width * Screens):
-        ansernum[ansernum.index(number+1)] = randnum[number]
+        answernum.append(randnum[shufflenum[number]-1])
     section = 1
     MoveOn2 = True
     while MoveOn2:
-        output = renderlist(False,ansernum[(section-1)*Width*Height:section*Width*Height],Width,(255,255,255),None)
+        output = renderlist(False,answernum[(section-1)*Width*Height:section*Width*Height],Width,(255,255,255),None)
         if output <= Screens:
             section = output
         elif output == 6:
@@ -111,8 +112,6 @@ for settings in [[2,1,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
             MoveOn2 = False
         elif output > 6:
             if Select:
-                print(Select)
-                print(output - 7 + (Width * Height) * (section - 1))
                 swap = randnum[Select]
                 randnum[Select] = randnum[output - 7 + (Width * Height) * (section - 1)]
                 randnum[output - 7 + (Width * Height) * (section - 1)] = swap
@@ -120,7 +119,7 @@ for settings in [[2,1,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
             else:
                 Select = output - 7 + (Width * Height) * (section - 1)
     MoveOn2 = True
-    if randnum == ansernum:
+    if randnum == answernum:
         MoveOn = True
         while MoveOn:
             screen.fill((0,250,0))
@@ -133,7 +132,7 @@ for settings in [[2,1,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
         while MoveOn2:
             MoveOn = True
             while MoveOn:
-                output = renderlist(False, ansernum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 50,0), None)
+                output = renderlist(False, answernum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 50,0), None)
                 if output <= Screens:
                     section = output
                 elif output == 6:
