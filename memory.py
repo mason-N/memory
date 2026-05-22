@@ -90,7 +90,7 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
 Highest_level = 0
 start_time = time.time()
 end_time = time.time()
-for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
@@ -114,7 +114,7 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
     Select = False
     output = 0
     while MoveOn2:
-        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,(240,240,240),output - 6,gray_list)
+        output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,(240,240,240),output - 6,gray_list[(section-1)*Width*Height:section*Width*Height])
         if output <= Screens:
             section = output
         elif output == 6:
