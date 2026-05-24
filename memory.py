@@ -2,7 +2,7 @@ import random,pygame,sys
 import time
 
 pygame.init()
-SIZE = 210 # length and width of the symbols
+SIZE = 400 # length and width of the symbols
 
 #generate a random sequence of unique values one through n
 def genrand(n):
@@ -20,12 +20,12 @@ def genrand(n):
 symbols = []
 for s in range(80):
     if s < 10:
-        symbols.append(pygame.image.load(f"tile_0{s}.png"))
+        symbols.append(pygame.transform.scale(pygame.image.load(f"tile_0{s}.png"),(SIZE-5,SIZE-5)))
     else:
-        symbols.append(pygame.image.load(f"tile_{s}.png"))
+        symbols.append(pygame.transform.scale(pygame.image.load(f"tile_{s}.png"),(SIZE-5,SIZE-5)))
 
-screen = pygame.display.set_mode((SIZE * 5 + 5,SIZE * 4 + 5))
-gray_layer = pygame.Surface((SIZE * 5 + 5,SIZE * 4 + 5), pygame.SRCALPHA)
+screen = pygame.display.set_mode((SIZE * 6 + 5,SIZE * 5 + 5))
+gray_layer = pygame.Surface((SIZE * 6 + 5,SIZE * 5 + 5), pygame.SRCALPHA)
 
 #This function renders a list of symbols
 #can_edit determines whether the user can interact with symbols
@@ -67,7 +67,7 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_0:
                 move_on = False
                 return 5
-        pos = symbols[0].get_rect().move(530-105*length,5)
+        pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*(length))*0.5 ,5)
         linepos = 0
         for symbol in used_list:
             screen.blit(symbols[symbol-1],pos)
@@ -80,8 +80,8 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
             if pos.collidepoint(last_click_pos):
                 return linepos + 6
             if linepos % length == 0:
-                pos = pos.move(-210*length, 210)
-            pos = pos.move(210,0)
+                pos = pos.move(-SIZE*length, SIZE)
+            pos = pos.move(SIZE,0)
         if highlight_position and can_edit:
             pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
         screen.blit(gray_layer,(0,0))
@@ -89,8 +89,8 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
 
 Highest_level = 0
 start_time = time.time()
-end_time = time.time()
-for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+end_time = start_time
+for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
@@ -128,10 +128,13 @@ for settings in [[2,2,2],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                         gray_list[Select-1] = 0
                     Select = False
                 else:
-                    swap = randnum[Select-1]
-                    randnum[Select-1] = randnum[output - 7 + (Width * Height) * (section - 1)]
-                    randnum[output - 7 + (Width * Height) * (section - 1)] = swap
-                    Select = False
+                    if gray_list[Select-1] == 0 and gray_list[output - 7 + (Width * Height) * (section - 1)] == 0:
+                        swap = randnum[Select-1]
+                        randnum[Select-1] = randnum[output - 7 + (Width * Height) * (section - 1)]
+                        randnum[output - 7 + (Width * Height) * (section - 1)] = swap
+                        Select = False
+                    else:
+                        Select = False
             else:
                 Select = output - 6 + (Width * Height) * (section - 1)
     MoveOn2 = True
