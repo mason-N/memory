@@ -2,7 +2,7 @@ import random,pygame,sys
 import time
 
 pygame.init()
-SIZE = 400 # length and width of the symbols
+SIZE = 100 # length and width of the symbols
 
 #generate a random sequence of unique values one through n
 def genrand(n):
@@ -67,13 +67,16 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_0:
                 move_on = False
                 return 5
-        pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*(length))*0.5 ,5)
+        pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*length)*0.5 ,5)
         linepos = 0
         for symbol in used_list:
             screen.blit(symbols[symbol-1],pos)
             if gray_list:
                 if gray_list[linepos] == 1:
-                    pygame.draw.rect(gray_layer, (128,128,128,128), pos)
+                    if gray_lock[linepos] == 1:
+                        pygame.draw.rect(gray_layer, (128,255,128,128), pos)
+                    else:
+                        pygame.draw.rect(gray_layer, (128,128,128,128), pos)
             linepos += 1
             if linepos == highlight_num:
                 highlight_position = pos
@@ -90,7 +93,10 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list):
 Highest_level = 0
 start_time = time.time()
 end_time = start_time
+life = 3
 for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2],[3,5,2],[4,5,2],[4,4,3],[3,5,4],[4,5,4]]:
+    if life <= 0:
+        break
     Height = settings[0]
     Width = settings[1]
     Screens = settings[2]
@@ -98,9 +104,11 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
     shufflenum = genrand(Height * Width * Screens)
     answernum = []
     gray_list = []
+    gray_lock = []
     for number in range(Height * Width * Screens):
         answernum.append(randnum[shufflenum[number]-1])
         gray_list.append(0)
+        gray_lock.append(0)
     section = 1
     MoveOn2 = True
     while MoveOn2:
@@ -110,10 +118,10 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
         elif output == 6:
             MoveOn2 = False
     section = 1
-    MoveOn2 = True
     Select = False
     output = 0
-    while MoveOn2:
+    while True:
+        MoveOn2 = True
         output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,(240,240,240),output - 6,gray_list[(section-1)*Width*Height:section*Width*Height])
         if output <= Screens:
             section = output
@@ -137,43 +145,25 @@ for settings in [[2,2,1],[2,3,1],[2,4,1],[2,5,1],[3,4,1],[4,4,1],[4,5,1],[3,4,2]
                         Select = False
             else:
                 Select = output - 6 + (Width * Height) * (section - 1)
-    MoveOn2 = True
-    if randnum == answernum:
-        MoveOn = True
-        while MoveOn:
-            screen.fill((0,250,0))
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT: sys.exit()
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN: MoveOn = False
-            pygame.display.flip()
-    else:
-        MoveOn2 = True
-        while MoveOn2:
-            MoveOn = True
-            while MoveOn:
-                output = renderlist(False, answernum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 50,0), None,False)
-                if output <= Screens:
-                    section = output
-                elif output == 6:
-                    MoveOn2 = False
-                    MoveOn = False
-                elif output == 5:
-                    MoveOn = False
-            MoveOn = True
-            while MoveOn:
-                output = renderlist(False, randnum[(section - 1) * Width * Height:section * Width * Height], Width,(255, 0, 0), None,False)
-                if output <= Screens:
-                    section = output
-                elif output == 6:
-                    MoveOn2 = False
-                    MoveOn = False
-                elif output == 5:
-                    MoveOn = False
-    if not MoveOn2:
-        break
-    else:
-        Highest_level += 1
-        end_time = time.time()
-print(Highest_level)
-if not end_time==start_time:
-    print(end_time - start_time)
+        for gray in range(Height * Width * Screens):
+            if gray_lock[gray] == 1:
+                gray_list[gray] = 1
+        if not MoveOn2:
+            if randnum == answernum:
+                MoveOn = True
+                while MoveOn:
+                    screen.fill((0,250,0))
+                    for event in pygame.event.get():
+                        if event.type == pygame.QUIT: sys.exit()
+                        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN: MoveOn = False
+                    pygame.display.flip()
+                break
+            else:
+                life -= 1
+                if not 1 in gray_lock and not life <= 0:
+                    for compare in range(Height * Width * Screens):
+                        if randnum[compare] == answernum[compare]:
+                            gray_lock[compare] = 1
+                            gray_list[compare] = 1
+                else:
+                    break
