@@ -39,33 +39,29 @@ gray_layer = pygame.Surface((SIZE * 6 + 5,SIZE * 5 + 5), pygame.SRCALPHA)
 #values seven and higher show the position of a symbol the user click it's as you might have guessed seven based
 #Will continue looping the game until an action has been taken
 #gray_list this list will be combined with the used list to grey out certain symbols
-def renderlist(can_edit,used_list,length,back,highlight_num,gray_list_input,gray_lock_input):
+def renderlist(can_edit,used_list,length,back,highlight_num,gray_list_input,gray_lock_input,end_time):
     move_on = True
     last_click_pos = (0, 0)
     highlight_position = None
     gray_layer.fill((255,255,255,0))
     while move_on:
+        if end_time < time.time():
+            return 6
         screen.fill(back)
         for event in pygame.event.get():
             if event.type == pygame.QUIT: sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN and can_edit: last_click_pos = event.pos
             if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
-                move_on = False
                 return 6
             if event.type == pygame.KEYDOWN and event.key == pygame.K_1:
-                move_on = False
                 return 1
             if event.type == pygame.KEYDOWN and event.key == pygame.K_2:
-                move_on = False
                 return 2
             if event.type == pygame.KEYDOWN and event.key == pygame.K_3:
-                move_on = False
                 return 3
             if event.type == pygame.KEYDOWN and event.key == pygame.K_4:
-                move_on = False
                 return 4
             if event.type == pygame.KEYDOWN and event.key == pygame.K_0:
-                move_on = False
                 return 5
         pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*length)*0.5 ,5)
         linepos = 0
@@ -96,17 +92,17 @@ while True:
         Difficulty -= 0.6
     else:
         Difficulty += 1
-    if Difficulty <= 1:
+    if Difficulty < 1:
         Difficulty = 0.5
-        level = [[2,2,1],[2,3,1],[2,2,2],[3,3,1],[2,3,1]]
+        level = [[2,2,1,30],[2,3,1,30],[2,2,2,45],[3,3,1,35],[2,3,1,45]]
     elif Difficulty >= 1 and Difficulty < 2:
-        level = [[3,3,1],[2,2,2],[3,3,1],[3,4,1],[2,3,2]]
+        level = [[3,3,1,30],[2,2,2,35],[3,3,1,25],[3,4,1,45],[2,3,2,300]]
     elif Difficulty >= 2 and Difficulty < 3:
-        level = [[3,4,1],[2,2,3],[3,3,1],[4,3,1],[4,4,1]]
+        level = [[3,4,1,45],[2,2,3,50],[3,3,1,20],[4,3,1,35],[4,4,1,300]]
     elif Difficulty >= 3 and Difficulty < 4:
-        level = [[3,3,1],[2,3,2],[3,1,3],[4,4,1],[2,2,4]]
+        level = [[3,3,1,30],[2,3,2,30],[3,1,3,25],[4,4,1,50],[2,2,4,300]]
     elif Difficulty >= 4:
-        level = [[4,5,1],[2,3,3],[2,2,2],[2,3,4],[3,3,3]]
+        level = [[4,5,1,60],[2,3,3,36],[2,2,2,12],[2,3,4,48],[3,3,3,60]]
     life = 3
     for settings in level:
         if life <= 0:
@@ -114,6 +110,7 @@ while True:
         Height = settings[0]
         Width = settings[1]
         Screens = settings[2]
+        Finish_time = settings[3] + time.time()
         randnum = genrand(80)[0:Height * Width * Screens]
         shufflenum = genrand(Height * Width * Screens)
         answernum = []
@@ -127,7 +124,7 @@ while True:
         MoveOn2 = True
         back_c = (255,255,255)
         while MoveOn2:
-            output = renderlist(False,answernum[(section-1)*Width*Height:section*Width*Height],Width,back_c,None,False,gray_lock)
+            output = renderlist(False,answernum[(section-1)*Width*Height:section*Width*Height],Width,back_c,None,False,gray_lock,Finish_time)
             if output <= Screens:
                 section = output
                 if output == 1:
@@ -144,9 +141,10 @@ while True:
         Select = False
         output = 0
         back_c = (240,240,240)
+        Finish_time += 600
         while True:
             MoveOn2 = True
-            output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,back_c,output - 6,gray_list[(section-1)*Width*Height:section*Width*Height],gray_lock[(section-1)*Width*Height:section*Width*Height])
+            output = renderlist(True,randnum[(section-1)*Width*Height:section*Width*Height],Width,back_c,output - 6,gray_list[(section-1)*Width*Height:section*Width*Height],gray_lock[(section-1)*Width*Height:section*Width*Height],Finish_time)
             if output <= Screens:
                 section = output
                 if output == 1:
