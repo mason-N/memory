@@ -40,14 +40,10 @@ gray_layer = pygame.Surface((SIZE * 56 + 5,SIZE * 5 + 5), pygame.SRCALPHA)
 #Will continue looping the game until an action has been taken
 #gray_list this list will be combined with the used list to grey out certain symbols
 def renderlist(can_edit,used_list,length,back,highlight_num,gray_list_input,gray_lock_input,end_time):
-    length.append(1)
     move_on = True
     last_click_pos = (0, 0)
     highlight_position = None
     gray_layer.fill((255,255,255,0))
-    draw_text = False
-    draw_string = ""
-    draw_pos = False
     while move_on:
         if end_time < time.time():
             return 6
@@ -70,45 +66,46 @@ def renderlist(can_edit,used_list,length,back,highlight_num,gray_list_input,gray
         linepos = 0
         heightpos = 0
         fullpos = 0
-        if type(length[heightpos]) == str:
-            draw_string = length[heightpos]
-            length[heightpos] = 0
-            draw_text = True
-        pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*length[heightpos])*0.5 ,5)
-        if not draw_pos:
-            draw_pos = pos
-        for symbol in used_list:
-            while linepos == length[heightpos]:
+        if type(length[heightpos]) == int:
+            Current_length = length[heightpos]
+        else:
+            Current_length = 0
+        pos = symbols[0].get_rect().move(((SIZE * 6 + 10)-SIZE*Current_length)*0.5 ,5)
+        while (fullpos < len(used_list)) or (heightpos < len(length)):
+            if linepos == Current_length:
+                if type(length[heightpos]) == str:
+                    draw_string = length[heightpos]
+                    text = pygame.font.SysFont("monospace", 24).render(draw_string.format(end_time - time.time()), True, (0, 0, 0))
+                    screen.blit(text, pos.move(text.get_width() / -2,0))
                 linepos = 0
+                pos = pos.move(-SIZE * Current_length * 0.5, SIZE)
                 heightpos += 1
-                pos = pos.move(-SIZE * (length[heightpos] + length[heightpos - 1]) * 0.5, SIZE)
-            screen.blit(symbols[symbol-1],pos)
-            if gray_list_input:
-                if gray_list_input[fullpos] == 1:
-                    if gray_lock_input[fullpos] == 1:
-                        pygame.draw.rect(gray_layer, (128,255,128,128), pos)
+                if heightpos < len(length):
+                    if type(length[heightpos]) == int:
+                        Current_length = length[heightpos]
                     else:
-                        pygame.draw.rect(gray_layer, (128,128,128,128), pos)
-            linepos += 1
-            fullpos += 1
-            if fullpos == highlight_num:
-                highlight_position = pos
-            if pos.collidepoint(last_click_pos):
-                return fullpos + 6
-            if type(length[heightpos+1]) == str:
-                draw_string = length[heightpos+1]
-                length[heightpos+1] = 0
-                draw_pos = pos.move(0,SIZE)
-                draw_text = True
-            pos = pos.move(SIZE,0)
-        if draw_text:
-            text = pygame.font.SysFont("monospace", 24).render(draw_string.format(end_time - time.time()), True, (0, 0, 0))
-            screen.blit(text, draw_pos)
+                        Current_length = 0
+                    pos = pos.move(-SIZE * Current_length * 0.5, 0)
+            else:
+                screen.blit(symbols[used_list[fullpos]-1],pos)
+                if gray_list_input:
+                    if gray_list_input[fullpos] == 1:
+                        if gray_lock_input[fullpos] == 1:
+                            pygame.draw.rect(gray_layer, (128,255,128,128), pos)
+                        else:
+                            pygame.draw.rect(gray_layer, (128,128,128,128), pos)
+                linepos += 1
+                fullpos += 1
+                if fullpos == highlight_num:
+                    highlight_position = pos
+                if pos.collidepoint(last_click_pos):
+                    return fullpos + 6
+                pos = pos.move(SIZE,0)
         if highlight_position and can_edit:
-            pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
+                pygame.draw.rect(screen,(250,250,0),highlight_position, 5)
         screen.blit(gray_layer,(0,0))
         pygame.display.flip()
-renderlist(False,[1,2,3,4,5,6,7,8,9,10],[1,2,"yo {:.2f}",3,4],(255,255,255),False,[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],time.time()+40,)
+renderlist(False,[1,2,3,4,5,6,7,8,9,10],[1,2,"yo {:.2f}","yo yo",3,4],(255,255,255),False,[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],time.time()+40,)
 Difficulty = -0.5
 life = 3
 Easy = []
