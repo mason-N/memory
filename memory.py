@@ -132,12 +132,18 @@ Insane = [[[2,2,"time:{0:.2f} life:{1:.0f}",2,2],15,0.3,[]],[[3,3,3,"time:{0:.2f
         [[6,1,"time:{0:.2f} life:{1:.0f}",1,6],35,0.3,[]],[[2,2,"time:{0:.2f} life:{1:.0f}",2,2,2,2,"time:{0:.2f} life:{1:.0f}",2,2],50,0.3,[]],
         [[2,2,"time:{0:.2f} life:{1:.0f}",0,0,4,4,4,4,"time:{0:.2f} life:{1:.0f}"],50,0.3,[]],[[3,4,3,"time:{0:.2f} life:{1:.0f}",0,1,2,3,2,"time:{0:.2f} life:{1:.0f}"],50,0.3,[]],
         [["time:{0:.2f} life:{1:.0f}",1,2,3,0,"time:{0:.2f} life:{1:.0f}",1,2,3,0,"time:{0:.2f} life:{1:.0f}",1,2,3,0],60,0.3,[]],[[5,5,"time:{0:.2f} life:{1:.0f}",5,5],60,0.3,[]]]
-Nightmare = [[[2,2,"time:{0} life:{1} >:D"],2,0.6,[]],[[5,5,"time:{0} life:{1} >:D",5,5],20,0.6,[]],[[1,"check Page 2 >:D",0,0,0,6,6,6,6,6],120,0.6,[]],[["oh, I forgot to build this level"],5,0.6,[]]]
+Nightmare = [[[2,2,"time:{0:.7f} life:{1:.0f} >:D"],2,0.6,[]],[[5,5,"time:{0:.7f} life:{1:.0f} >:D",5,5],20,0.6,[]],[[1,"check Page 2 >:D",0,0,0,6,6,6,6,6],120,0.6,[]],[["oh, I forgot to build this level"],5,0.6,[]]]
 Tutorial = 1
+start_time = time.time()
+fails = 0
+end = False
 while True:
+    if end:
+        break
     if life <= 0:
         Difficulty -= 0.6
         renderlist(False, [], ["", "the Game has gotten easier","Press enter to continue"], (255, 100, 100), False, [], [], time.time() + 15,(0,0,0))
+        fails += 1
     else:
         Difficulty += 1
     if Difficulty < 1:
@@ -170,7 +176,8 @@ while True:
         rand_list = genrand(4)[:4]
         for i in rand_list:
             level.append(Nightmare[i - 1])
-    life = 30
+        end = True
+    life = 3
     mercy = 0
     for settings in level:
         if life <= 0:
@@ -196,8 +203,8 @@ while True:
             layer_pos += 1
         Finish_time = settings[1] + time.time()
         life += settings[2]
-        #if life >= 3:
-        #    life = 3
+        if life >= 3:
+            life = 3
         randnum = genrand(80)[0:symbol_total]
         shufflenum = genrand(symbol_total)
         answernum = []
@@ -312,13 +319,7 @@ while True:
             if not MoveOn2:
                 if randnum == answernum:
                     mercy = 0
-                    MoveOn = True
-                    while MoveOn:
-                        screen.fill((0,250,0))
-                        for event in pygame.event.get():
-                            if event.type == pygame.QUIT: sys.exit()
-                            if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN: MoveOn = False
-                        pygame.display.flip()
+                    renderlist(False,[],["that was correct!","Press enter to continue"],(0,255,0),None,False,[],time.time()+600,(0,0,0))
                     break
                 else:
                     if Tutorial == 1:
@@ -335,3 +336,11 @@ while True:
                     else:
                         mercy = 0
                         break
+if Difficulty > 4:
+    renderlist(False, [], ["you beat nightmare mode", "...", "huh", ], (255, 255, 255), False, [], [], time.time()+10, (0, 0, 0))
+    spam = time.time() + 1
+    while time.time() < spam:
+        renderlist(False,genrand(80)[0:15],[5,5,5],(255,255,255), False, [], [], time.time()+0.01, (0, 0, 0))
+
+renderlist(False, [], ["you failed nightmare mode!","well it's basically impossible.","so let's say this is","the end of the game","just in case you wanna know."], (255, 255, 255), False, [], [], time.time() + 30, (0, 0, 0))
+renderlist(False, [], [f"you took {round(time.time() - start_time)} seconds",f"and failed {fails} times","bye {0:.0f}",":D"], (255, 255, 255), False, [], [], time.time() + 20, (0, 0, 0))
