@@ -2,7 +2,7 @@ import random,pygame,sys
 import time
 
 pygame.init()
-SIZE = 60 # length and width of the symbols
+SIZE = 150 # length and width of the symbols
 
 #generate a random sequence of unique values one through n
 def genrand(n):
@@ -255,6 +255,7 @@ while True:
         panel_start = 0
         panel_end = white_symbol_total
         panel = 0
+        text_color = (0, 0, 0)
         for new_text_num in range(len(settings[3])):
             double_text = settings[3][new_text_num]
             Completed_num = new_text_num
@@ -341,6 +342,8 @@ if Difficulty > 4:
     spam = time.time() + 1
     while time.time() < spam:
         renderlist(False,genrand(80)[0:15],[5,5,5],(255,255,255), False, [], [], time.time()+0.01, (0, 0, 0))
+    renderlist(False, [], ["", "the Game has gotten easier", "Press enter to continue"], (255, 100, 100), False, [], [],
+               time.time() + 15, (0, 0, 0))
 
 renderlist(False, [], ["you failed nightmare mode!","well it's basically impossible.","so let's say this is","the end of the game","just in case you wanna know."], (255, 255, 255), False, [], [], time.time() + 30, (0, 0, 0))
 renderlist(False, [], [f"you took {round(time.time() - start_time)} seconds",f"and failed {fails} times","bye {0:.0f}",":D"], (255, 255, 255), False, [], [], time.time() + 20, (0, 0, 0))
